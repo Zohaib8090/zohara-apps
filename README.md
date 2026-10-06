@@ -8,11 +8,13 @@ on the [Zohara Packages OTA repo](https://github.com/Zohaib8090/zohara-packages)
 
 | Crate        | Binary                | Status     | Replaces |
 |--------------|-----------------------|------------|----------|
-| `welcome`    | `zohara-welcome`      | ✅ ported   | `zohara-welcome` (PyQt5) |
 | `update`     | `zohara-update`       | ⏳ TODO     | `zohara-update` (PyQt5) |
 | `usermgr`    | `zohara-usermgr`      | ⏳ TODO     | `zohara-usermgr` (PyQt5) |
-| `migrate`    | `zohara-migrate`      | ⏳ TODO     | `zohara-migrate` (PyQt5) |
 | `common`     | (library)             | 🟡 stub    | shared helpers |
+
+`zohara-welcome` and `zohara-migrate` are not in this repository any more: the real ones are in the main repo
+([Zohaib8090/zohara](https://github.com/Zohaib8090/zohara), folder `zohara-welcome`). Two repositories must not publish a
+package with the same name: they overwrite each other in a channel (found and fixed 2026-10-06).
 
 The end goal: **zero Python in the live ISO**. The Settings app is
 already Rust (`Zohaib8090/zohara-settings`); this workspace replaces

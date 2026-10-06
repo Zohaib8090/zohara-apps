@@ -1,9 +1,12 @@
 # Maintainer: Zohara OS Team <https://github.com/Zohaib8090/zohara>
 # Split PKGBUILD for the zohara-apps workspace.
 #
-# Packages the four binaries CI already builds with `cargo build --release`
+# zohara-welcome and zohara-migrate are NOT packaged here: the real ones live in the main repo
+# (Zohaib8090/zohara, folder zohara-welcome) and the two repos must never publish the same package name.
+#
+# Packages the binaries CI already builds with `cargo build --release`
 # (CARGO_TARGET_DIR=/home/builder/target, see .github/workflows/build.yml)
-# into four real pacman packages, one per crate. Before this, build.yml
+# into real pacman packages, one per crate. Before this, build.yml
 # copied the raw ELF binaries straight into a release as release assets --
 # not .pkg.tar.zst files -- so zohara-packages/publish.yml's
 # `find -name '*.pkg.tar.zst'` never found anything to add to zohara.db, and
@@ -17,7 +20,7 @@
 # resolves the way CI's symlink trick sets it up).
 
 pkgbase=zohara-apps
-pkgname=(zohara-welcome zohara-update zohara-usermgr zohara-migrate)
+pkgname=(zohara-update zohara-usermgr)
 pkgver=0.1.0
 pkgrel=1
 arch=('x86_64')
@@ -43,23 +46,13 @@ _bin() {
 }
 
 build() {
-  for bin in zohara-welcome zohara-update zohara-usermgr zohara-migrate; do
+  for bin in zohara-update zohara-usermgr; do
     if [ ! -f "$(_bin "$bin")" ]; then
       echo "ERROR: prebuilt binary not found at $(_bin "$bin")" >&2
       echo "CI is supposed to cargo build --release --workspace before makepkg." >&2
       return 1
     fi
   done
-}
-
-package_zohara-welcome() {
-  pkgdesc="Zohara OS first-boot welcome window (GTK4 + libadwaita)"
-  depends=('gtk4' 'libadwaita' 'glib2')
-  provides=('zohara-welcome')
-  conflicts=('zohara-welcome-git')
-  install -Dm755 "$(_bin zohara-welcome)" "$pkgdir/usr/bin/zohara-welcome"
-  install -Dm644 "$startdir/data/zohara-welcome.desktop" \
-    "$pkgdir/usr/share/applications/zohara-welcome.desktop"
 }
 
 package_zohara-update() {
@@ -77,12 +70,4 @@ package_zohara-usermgr() {
   provides=('zohara-usermgr')
   conflicts=('zohara-usermgr-git')
   install -Dm755 "$(_bin zohara-usermgr)" "$pkgdir/usr/bin/zohara-usermgr"
-}
-
-package_zohara-migrate() {
-  pkgdesc="Zohara OS cross-distro migration tool (currently a stub -- see migrate/src/main.rs)"
-  depends=('glibc')
-  provides=('zohara-migrate')
-  conflicts=('zohara-migrate-git')
-  install -Dm755 "$(_bin zohara-migrate)" "$pkgdir/usr/bin/zohara-migrate"
 }

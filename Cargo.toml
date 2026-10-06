@@ -2,10 +2,8 @@
 resolver = "2"
 members = [
     "common",
-    "welcome",
     "update",
     "usermgr",
-    "migrate",
 ]
 
 # Shared workspace dependencies. Crates add these with `dep.workspace = true`.

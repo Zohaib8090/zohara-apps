@@ -61,11 +61,10 @@ jobs:
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
-      - name: Package all four binaries with makepkg
+      - name: Package the binaries with makepkg
         run: |
           # PKGBUILD is a single split package (pkgbase=zohara-apps,
-          # pkgname=(zohara-welcome zohara-update zohara-usermgr
-          # zohara-migrate)) so one makepkg call produces all four real
+          # pkgname=(zohara-update zohara-usermgr)) so one makepkg call produces both real
           # pacman packages from the binaries "Build Release Binaries" just
           # built. Before this, CI uploaded the raw ELF binaries as release
           # assets -- never a .pkg.tar.zst -- so `pacman -S zohara-welcome`
