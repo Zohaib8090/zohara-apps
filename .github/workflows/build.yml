@@ -1,19 +1,15 @@
 name: Build & Publish Zohara Apps
 
+# Builds the four apps and uploads their packages as the run's artifact. It does not publish: publish-alpha.yml sends
+# every finished build on main to the alpha channel; beta and stable are chosen on the release admin site.
+
 on:
   push:
     branches: [main, beta]
   workflow_dispatch:
-    inputs:
-      channel:
-        description: 'Release channel'
-        required: true
-        type: choice
-        options: [stable, beta, alpha]
 
 env:
   CARGO_TERM_COLOR: always
-  PACKAGES_REPO: Zohaib8090/zohara-packages
 
 jobs:
   build:
@@ -55,21 +51,6 @@ jobs:
       - name: List built binaries
         run: ls -lh /home/builder/target/release/zohara-*
 
-      - name: Determine channel
-        id: channel
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            CH="${{ github.event.inputs.channel }}"
-          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            CH="stable"
-          elif [ "${{ github.ref }}" = "refs/heads/beta" ]; then
-            CH="beta"
-          else
-            echo "::error::Unknown ref ${{ github.ref }}"
-            exit 1
-          fi
-          echo "channel=$CH" >> "$GITHUB_OUTPUT"
-
       - name: Compute version
         id: version
         run: |
@@ -107,86 +88,3 @@ jobs:
           name: zohara-apps-x86_64
           path: /tmp/built/*.pkg.tar.zst
 
-      - name: Get or create channel release in zohara-packages
-        env:
-          # GITHUB_TOKEN is scoped to THIS repo (zohara-apps) only -- it
-          # cannot create a release or upload an asset in zohara-packages.
-          # Every cross-repo step below needs PACKAGES_DISPATCH_TOKEN, the
-          # same PAT zohara-settings' build.yml already uses for this.
-          GH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
-          CHANNEL: ${{ steps.channel.outputs.channel }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::PACKAGES_DISPATCH_TOKEN not set; packages stay in this run's build artifact only."
-            echo "skip=1" >> "$GITHUB_ENV"
-            exit 0
-          fi
-          pacman -S --noconfirm --needed github-cli
-          if [ "$CHANNEL" = "stable" ]; then
-            TAG="stable"
-          else
-            TAG="channel-$CHANNEL"
-          fi
-          REL_ID=$(gh release view "$TAG" --repo "$PACKAGES_REPO" --json id -q '.id' 2>/dev/null || true)
-          if [ -z "$REL_ID" ]; then
-            PRE=$([ "$CHANNEL" != "stable" ] && echo "--prerelease" || echo "")
-            gh release create "$TAG" \
-              --repo "$PACKAGES_REPO" \
-              --title "Zohara Packages — $CHANNEL" \
-              --notes "Auto-managed Arch package repository for the **$CHANNEL** channel. Updated by the zohara-apps CI." \
-              $PRE
-          fi
-          echo "release_tag=$TAG" >> "$GITHUB_ENV"
-
-      - name: Upload all built packages to the channel release
-        if: env.skip != '1'
-        env:
-          GH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
-          TAG: ${{ env.release_tag }}
-        run: |
-          for pkg in /tmp/built/*.pkg.tar.zst; do
-            echo "Uploading $(basename "$pkg")..."
-            gh release upload "$TAG" "$pkg" \
-              --repo "$PACKAGES_REPO" \
-              --clobber
-          done
-
-      - name: Dispatch to zohara-packages publish workflow
-        if: env.skip != '1'
-        env:
-          GH_TOKEN: ${{ secrets.PACKAGES_DISPATCH_TOKEN }}
-          VER: ${{ steps.version.outputs.version }}
-          CHANNEL: ${{ steps.channel.outputs.channel }}
-        run: |
-          # One dispatch per package, all pointing at this same run's
-          # artifact (zohara-apps-x86_64, which holds all four .pkg.tar.zst
-          # files) -- artifact_name tells publish.yml which file inside it
-          # to pick, since a blind "first .pkg.tar.zst in the artifact"
-          # would grab the same one regardless of which package_name was
-          # actually being dispatched.
-          # Match by known pkgname prefix rather than parsing the filename
-          # apart (an Arch filename is <pkgname>-<pkgver>-<pkgrel>-<arch>...
-          # and pkgver/pkgrel can themselves contain dashes, which makes
-          # splitting on "-" ambiguous in general).
-          for pkgname in zohara-welcome zohara-update zohara-usermgr zohara-migrate; do
-            pkg="/tmp/built/${pkgname}-${VER}-1-x86_64.pkg.tar.zst"
-            [ -f "$pkg" ] || { echo "::warning::expected $pkg, skipping"; continue; }
-            name=$(basename "$pkg")
-            echo "Dispatching $pkgname $VER channel=$CHANNEL"
-            curl -fsSL -X POST \
-              -H "Authorization: token $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$PACKAGES_REPO/dispatches" \
-              -d "{
-                \"event_type\": \"package-published\",
-                \"client_payload\": {
-                  \"package_name\": \"$pkgname\",
-                  \"version\": \"$VER\",
-                  \"run_id\": \"${{ github.run_id }}\",
-                  \"source_repo\": \"Zohaib8090/zohara-apps\",
-                  \"artifact_name\": \"zohara-apps-x86_64\",
-                  \"pkg_filename\": \"$name\",
-                  \"channel\": \"$CHANNEL\"
-                }
-              }"
-          done
