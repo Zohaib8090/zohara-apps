@@ -32,7 +32,7 @@ zohara-common = { path = "common" }
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "MIT OR GPL-3.0-or-later"
+license = "LicenseRef-MIT-No-AI"
 authors = ["Zohara OS Team <https://github.com/Zohaib8090/zohara>"]
 repository = "https://github.com/Zohaib8090/zohara-apps"
 rust-version = "1.75"

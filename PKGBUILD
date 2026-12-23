@@ -25,7 +25,7 @@ pkgver=0.1.0
 pkgrel=1
 arch=('x86_64')
 url="https://github.com/Zohaib8090/zohara-apps"
-license=('MIT' 'GPL-3.0-or-later')
+license=('LicenseRef-MIT-No-AI')
 makedepends=('cargo' 'pkgconf')
 source=()
 sha256sums=()
@@ -62,6 +62,7 @@ package_zohara-update() {
   provides=('zohara-update')
   conflicts=('zohara-update-git')
   install -Dm755 "$(_bin zohara-update)" "$pkgdir/usr/bin/zohara-update"
+  install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
 
 package_zohara-usermgr() {
@@ -70,4 +71,5 @@ package_zohara-usermgr() {
   provides=('zohara-usermgr')
   conflicts=('zohara-usermgr-git')
   install -Dm755 "$(_bin zohara-usermgr)" "$pkgdir/usr/bin/zohara-usermgr"
+  install -Dm644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

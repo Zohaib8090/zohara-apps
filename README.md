@@ -8,7 +8,7 @@ on the [Zohara Packages OTA repo](https://github.com/Zohaib8090/zohara-packages)
 
 | Crate        | Binary                | Status     | Replaces |
 |--------------|-----------------------|------------|----------|
-| `update`     | `zohara-update`       | ⏳ TODO     | `zohara-update` (PyQt5) |
+| `update`     | `zohara-update`       | 🟢 ported  | `zohara-update` (PyQt5) |
 | `usermgr`    | `zohara-usermgr`      | ⏳ TODO     | `zohara-usermgr` (PyQt5) |
 | `common`     | (library)             | 🟡 stub    | shared helpers |
 
@@ -18,32 +18,33 @@ package with the same name: they overwrite each other in a channel (found and fi
 
 The end goal: **zero Python in the live ISO**. The Settings app is
 already Rust (`Zohaib8090/zohara-settings`); this workspace replaces
-the four remaining Python/PyQt5 user-facing tools.
-
-`welcome` is the last app in the "flat, no-gradients, no-glass" UI
-redesign underway across the OS — see
-[zohara-settings/docs/UI-REDESIGN.md](https://github.com/Zohaib8090/zohara-settings/blob/main/docs/UI-REDESIGN.md)
-for the design language and current status, including a known bug there:
-`welcome`'s launch buttons treat a successful process spawn as success and
-close the window even when `migrate`/`usermgr` immediately exit(1) as
-stubs.
+the remaining Python/PyQt5 user-facing tools. `usermgr` is still a stub
+that prints a message and exits.
 
 ## Build
 
 ```sh
 cargo build --release
-# binaries in target/release/zohara-{welcome,update,usermgr,migrate}
+# binaries in target/release/zohara-{update,usermgr}
 ```
 
 ## CI
 
-`build.yml` builds all 4 binaries and uploads them to the matching
-channel release in `Zohaib8090/zohara-packages`:
-- push to `main` → stable
-- push to `beta` → beta
-- workflow_dispatch with channel=alpha → alpha
+`build.yml` builds both binaries on every push to `main` or `beta`, packages
+them with `makepkg` and keeps the packages as the run's artifact. It does not
+publish by itself: `publish-alpha.yml` sends every finished build on `main` to the
+alpha channel of `Zohaib8090/zohara-packages`, and beta and stable are chosen
+on the release admin site.
 
-The `PACKAGES_DISPATCH_TOKEN` secret (a PAT with `repo` scope on the
-packages repo) lets the workflow cross-dispatch and update
-`zohara.db` + `apps.json` automatically. Without it, the binaries
-upload but the channel's package database isn't refreshed.
+The alpha step needs the `PACKAGES_DISPATCH_TOKEN` secret (a PAT that may start
+workflows in the packages repo). Without it the build is not published.
+
+## License
+
+Copyright (c) 2026 Zohaib Baig. Released under the [MIT No-AI License](LICENSE): the MIT terms plus one restriction.
+You may use, copy, change and share this project, but you may not train AI models on it or feed its code to AI tools.
+Because of that restriction it is not the standard MIT License and not open source by the usual definition.
+
+Versions released before this change stay under their earlier license (MIT or GPL-3.0-or-later).
+
+The texts of the earlier licenses are in [licenses/earlier](licenses/earlier).
