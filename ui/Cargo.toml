@@ -1,0 +1,15 @@
+[package]
+name = "zohara-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "The look and the shared parts of Zohara's GTK apps: the theme, the header bar, keys and lists."
+
+[dependencies]
+gtk = { workspace = true }
+libadwaita = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

@@ -11,6 +11,9 @@ on the [Zohara Packages OTA repo](https://github.com/Zohaib8090/zohara-packages)
 | `update`     | `zohara-update`       | ⏳ TODO     | `zohara-update` (PyQt5) |
 | `usermgr`    | `zohara-usermgr`      | ⏳ TODO     | `zohara-usermgr` (PyQt5) |
 | `common`     | (library)             | 🟡 stub    | shared helpers |
+| `calculator` | `zohara-calculator`   | Basic mode | KCalc |
+| `calc-engine`| (library)             | Working    | the calculator's maths and editing rules, without GTK |
+| `ui`         | (library)             | Working    | the look and the parts all GTK apps share, see [ui/README.md](ui/README.md) |
 
 `zohara-welcome` and `zohara-migrate` are not in this repository any more: the real ones are in the main repo
 ([Zohaib8090/zohara](https://github.com/Zohaib8090/zohara), folder `zohara-welcome`). Two repositories must not publish a

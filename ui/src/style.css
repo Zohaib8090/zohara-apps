@@ -1,0 +1,35 @@
+/* The shared look of Zohara's GTK apps. Colours come from src/theme.rs, never from here.
+   Flat fills only: no gradients, no shadows on keys, no blur. */
+
+.z-header { background: none; box-shadow: none; }
+
+/* Keys */
+.z-keys { border-spacing: 4px; }
+.z-key {
+  min-width: 44px; min-height: 40px; padding: 0; border-radius: 6px;
+  font-size: 1.3rem; font-weight: 400; font-feature-settings: "tnum";
+  background: alpha(currentColor, 0.075); box-shadow: none; transition: background-color 90ms;
+}
+.z-key:hover { background: alpha(currentColor, 0.12); }
+.z-key:active, .z-key.pressed { background: alpha(currentColor, 0.19); }
+.z-key.quiet { background: alpha(currentColor, 0.03); font-size: 1.1rem; }
+.z-key.quiet:hover { background: alpha(currentColor, 0.09); }
+.z-key.quiet:active { background: alpha(currentColor, 0.16); }
+.z-key.operator { background: alpha(currentColor, 0.03); font-size: 1.45rem; }
+.z-key.operator label { color: var(--accent-color); }
+.z-key.operator:hover { background: alpha(var(--accent-color), 0.14); }
+.z-key.operator:active { background: alpha(var(--accent-color), 0.24); }
+.z-key.primary { background: var(--accent-bg-color); color: var(--accent-fg-color); font-size: 1.45rem; }
+.z-key.primary:hover { background: color-mix(in srgb, var(--accent-bg-color) 90%, var(--accent-fg-color)); }
+.z-key.primary:active { background: color-mix(in srgb, var(--accent-bg-color) 78%, var(--accent-fg-color)); }
+
+/* Past entries */
+.z-entries { background: none; }
+.z-entries > row { padding: 8px 12px; border-radius: 6px; margin: 0 6px 2px; }
+.z-entries .detail { opacity: 0.68; font-size: 0.9rem; font-feature-settings: "tnum"; }
+.z-entries .text { font-size: 1.2rem; font-feature-settings: "tnum"; }
+.z-empty { opacity: 0.68; padding: 24px; }
+
+@media (prefers-contrast: more) {
+  .z-key { outline: 1px solid alpha(currentColor, 0.5); outline-offset: -1px; }
+}

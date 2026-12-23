@@ -20,7 +20,7 @@
 # resolves the way CI's symlink trick sets it up).
 
 pkgbase=zohara-apps
-pkgname=(zohara-update zohara-usermgr)
+pkgname=(zohara-calculator zohara-update zohara-usermgr)
 pkgver=0.1.0
 pkgrel=1
 arch=('x86_64')
@@ -46,13 +46,26 @@ _bin() {
 }
 
 build() {
-  for bin in zohara-update zohara-usermgr; do
+  for bin in zohara-calculator zohara-update zohara-usermgr; do
     if [ ! -f "$(_bin "$bin")" ]; then
       echo "ERROR: prebuilt binary not found at $(_bin "$bin")" >&2
       echo "CI is supposed to cargo build --release --workspace before makepkg." >&2
       return 1
     fi
   done
+}
+
+package_zohara-calculator() {
+  pkgdesc="Zohara Calculator"
+  depends=('gtk4' 'libadwaita' 'glib2' 'hicolor-icon-theme')
+  provides=('zohara-calculator')
+  conflicts=('zohara-calculator-git')
+  install -Dm755 "$(_bin zohara-calculator)" "$pkgdir/usr/bin/zohara-calculator"
+  install -Dm644 "$startdir/calculator/data/os.zohara.Calculator.desktop" \
+    "$pkgdir/usr/share/applications/os.zohara.Calculator.desktop"
+  install -Dm644 "$startdir/calculator/data/zohara-calculator.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/zohara-calculator.svg"
+  install -Dm644 "$startdir/LICENSE-MIT" "$pkgdir/usr/share/licenses/zohara-calculator/LICENSE-MIT"
 }
 
 package_zohara-update() {

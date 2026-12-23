@@ -1,7 +1,10 @@
 [workspace]
 resolver = "2"
 members = [
+    "calc-engine",
+    "calculator",
     "common",
+    "ui",
     "update",
     "usermgr",
 ]
@@ -28,6 +31,8 @@ env_logger = "0.11"
 clap = { version = "4", features = ["derive"] }
 # Shared internal types
 zohara-common = { path = "common" }
+zohara-ui = { path = "ui" }
+zohara-calc-engine = { path = "calc-engine" }
 
 [workspace.package]
 version = "0.1.0"

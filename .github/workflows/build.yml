@@ -45,6 +45,11 @@ jobs:
       - name: Check Code
         run: sudo -u builder env CARGO_TARGET_DIR=/home/builder/target cargo check --release
 
+      - name: Test the calculator and the shared UI
+        run: >-
+          sudo -u builder env CARGO_TARGET_DIR=/home/builder/target
+          cargo test -p zohara-calc-engine -p zohara-ui -p zohara-calculator
+
       - name: Build Release Binaries
         run: sudo -u builder env CARGO_TARGET_DIR=/home/builder/target cargo build --release
 
@@ -64,7 +69,7 @@ jobs:
       - name: Package the binaries with makepkg
         run: |
           # PKGBUILD is a single split package (pkgbase=zohara-apps,
-          # pkgname=(zohara-update zohara-usermgr)) so one makepkg call produces both real
+          # pkgname=(zohara-calculator zohara-update zohara-usermgr)) so one makepkg call produces both real
           # pacman packages from the binaries "Build Release Binaries" just
           # built. Before this, CI uploaded the raw ELF binaries as release
           # assets -- never a .pkg.tar.zst -- so `pacman -S zohara-welcome`

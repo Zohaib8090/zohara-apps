@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+GenericName=Calculator
+Comment=Work things out, exactly
+Exec=zohara-calculator
+Icon=zohara-calculator
+Terminal=false
+Categories=Utility;Calculator;X-Zohara;
+Keywords=calculate;math;maths;sum;percent;arithmetic;
+StartupNotify=true
+StartupWMClass=os.zohara.Calculator

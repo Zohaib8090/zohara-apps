@@ -1,0 +1,8 @@
+/* Only what is the calculator's own; the rest is in zohara-ui. */
+.calc-display { padding: 4px 12px 10px; }
+.calc-above, .calc-below { font-size: 1.05rem; font-feature-settings: "tnum"; min-height: 24px; }
+.calc-above, .calc-below { color: alpha(currentColor, 0.68); }
+.calc-below.error { color: var(--error-color); }
+.calc-line { font-feature-settings: "tnum"; font-weight: 400; font-size: 2.6rem; min-height: 64px; background: none; caret-color: var(--accent-color); }
+.calc-line.medium { font-size: 1.8rem; }
+.calc-line.small { font-size: 1.25rem; }
